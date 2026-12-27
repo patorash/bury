@@ -5,6 +5,19 @@ class BuryTest < Minitest::Test
     refute_nil ::Bury::VERSION
   end
 
+  def test_integer_path_components_are_hash_keys
+    assert_equal({users: {0 => {name: "Ada"}}}, {}.bury([:users, 0, :name], "Ada"))
+  end
+
+  def test_array_values_are_replaced_when_the_path_continues
+    data = {}.bury([:users], ["Ada", "Lin"])
+    assert_equal({users: {0 => "Jo"}}, data.bury([:users, 0], "Jo"))
+    assert_equal({users: ["Ada", "Lin"]}, data)
+
+    data.bury!([:users, 0], "Jo")
+    assert_equal({users: {0 => "Jo"}}, data)
+  end
+
   def test_it_get_simple_hash
     hash = {}
     assert_equal({a:{b:{c: 1}}}, hash.bury([:a, :b, :c], 1))
